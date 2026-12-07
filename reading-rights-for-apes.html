@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>IELTS Reading: Rights for apes</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { height: 100%; }
+    body {
+        font-family: Arial, Helvetica, sans-serif;
+        background: #ffffff;
+        color: #000000;
+        font-size: 15px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #c1c1c1; }
+    ::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+
+    /* ---------- TOP BAR (giống thanh tiêu đề bài thi IELTS trên máy) ---------- */
+    .topbar {
+        flex: 0 0 auto;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        background: #ffffff;
+        border-bottom: 1px solid #d0d0d0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 18px; }
+    .logo {
+        font-weight: 700;
+        font-size: 22px;
+        letter-spacing: 1px;
+        color: #d4002a;
+    }
+    .candidate { font-size: 14px; color: #333; }
+    .candidate a { color: #0b57d0; font-weight: 700; text-decoration: none; }
+    .candidate a:hover { text-decoration: underline; }
+
+    .topbar-right { display: flex; align-items: center; gap: 16px; font-size: 14px; }
+    .score { font-weight: 700; border: 1px solid #000; padding: 3px 10px; }
+    .btn-reset {
+        font-family: inherit; font-size: 13px;
+        background: #fff; border: 1px solid #767676; padding: 4px 12px; cursor: pointer;
+    }
+    .btn-reset:hover { background: #f0f0f0; }
+
+    /* ---------- PART BAR ---------- */
+    .part-bar {
+        flex: 0 0 auto;
+        background: #f1f2ec;
+        border-bottom: 1px solid #d0d0d0;
+        padding: 10px 20px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    .part-bar strong { font-size: 15px; }
+
+    /* ---------- MAIN SPLIT ---------- */
+    .dashboard {
+        flex: 1 1 auto;
+        display: flex;
+        min-height: 0;
+    }
+    .reading-panel {
+        width: 50%;
+        overflow-y: auto;
+        padding: 24px 32px 40px;
+        background: #ffffff;
+    }
+    .divider {
+        flex: 0 0 8px;
+        background: #e5e5e5;
+        border-left: 1px solid #d0d0d0;
+        border-right: 1px solid #d0d0d0;
+    }
+    .quiz-panel {
+        width: 50%;
+        overflow-y: auto;
+        padding: 24px 32px 40px;
+        background: #ffffff;
+    }
+
+    .reading-panel h1 {
+        font-size: 20px;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .reading-panel p {
+        font-size: 15px;
+        line-height: 1.7;
+        margin-bottom: 16px;
+        text-align: left;
+    }
+
+    /* ---------- QUESTIONS ---------- */
+    .q-block { margin-bottom: 36px; }
+    .q-block h2 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .q-instr { font-size: 15px; line-height: 1.6; margin-bottom: 14px; }
+    .q-instr p { margin-bottom: 4px; }
+    .tfng-key { margin: 10px 0 0; border-collapse: collapse; }
+    .tfng-key td { padding: 2px 14px 2px 0; vertical-align: top; }
+
+    .notes-box {
+        border: 1px solid #000;
+        padding: 18px 22px;
+        line-height: 2.3;
+        font-size: 15px;
+    }
+    .notes-box h3 { font-size: 16px; font-weight: 700; text-align: center; margin-bottom: 6px; }
+    .notes-box h4 { font-size: 15px; font-weight: 700; margin-top: 8px; }
+    .notes-box ul { list-style: none; padding-left: 4px; }
+    .notes-box li { display: block; padding-left: 16px; text-indent: -16px; }
+    .notes-box li::before { content: "•"; display: inline-block; width: 16px; text-indent: 0; }
+
+    .gap {
+        display: inline-block;
+        width: 96px;
+        height: 26px;
+        padding: 0 4px;
+        margin: 0 3px;
+        border: 1px solid #767676;
+        border-radius: 0;
+        font-family: inherit;
+        font-size: 14px;
+        text-align: center;
+        vertical-align: middle;
+        text-indent: 0;
+        background: #fff;
+        color: #000;
+    }
+    .gap::placeholder { color: #000; font-weight: 700; }
+    .gap:focus { outline: 2px solid #0b57d0; outline-offset: 0; border-color: #0b57d0; }
+    .gap:disabled { color: #000; background: #fff; }
+    .gap.correct { border: 2px solid #1e8e3e; background: #e9f6ec; }
+    .gap.wrong { border: 2px solid #d4002a; background: #fdecee; }
+
+    .tf-item { margin-bottom: 20px; }
+    .tf-item.active { background: #fbfbf6; }
+    .tf-stmt { font-size: 15px; line-height: 1.6; margin-bottom: 6px; }
+    .tf-stmt b { margin-right: 6px; }
+    .tf-options { display: flex; flex-direction: column; gap: 2px; padding-left: 22px; }
+    .tf-options label {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 15px; cursor: pointer; padding: 3px 6px; width: fit-content;
+    }
+    .tf-options label:hover { background: #f1f2ec; }
+    .tf-options input { width: 16px; height: 16px; accent-color: #000; }
+    .tf-options label.is-correct { background: #e9f6ec; font-weight: 700; }
+    .tf-options label.is-wrong { background: #fdecee; text-decoration: line-through; }
+
+    /* ---------- GIẢI THÍCH TIẾNG VIỆT ---------- */
+    .exp {
+        display: none;
+        margin-top: 10px;
+        border: 1px solid #d0d0d0;
+        border-left: 4px solid #767676;
+        background: #fafafa;
+        padding: 10px 14px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    .exp.show { display: block; }
+    .exp.ok { border-left-color: #1e8e3e; }
+    .exp.bad { border-left-color: #d4002a; }
+    .exp .verdict { font-weight: 700; margin-bottom: 6px; }
+    .exp.ok .verdict { color: #1e8e3e; }
+    .exp.bad .verdict { color: #d4002a; }
+    .exp p { margin-bottom: 4px; }
+    .exp .quote {
+        font-style: italic;
+        background: #fff;
+        border: 1px dashed #c8c8c8;
+        padding: 6px 10px;
+        margin: 6px 0;
+    }
+    .exp .tip { color: #6b4e00; background: #fff8e1; padding: 4px 8px; margin-top: 6px; }
+    .notes-exp-title { font-weight: 700; font-size: 16px; margin: 20px 0 6px; display: none; }
+    .notes-exp-title.show { display: block; }
+
+    .summary {
+        display: none;
+        border: 2px solid #000;
+        padding: 12px 16px;
+        margin-bottom: 24px;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+    .summary.show { display: block; }
+
+    /* ---------- BOTTOM NAV ---------- */
+    .navbar {
+        flex: 0 0 auto;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 0 20px;
+        border-top: 1px solid #d0d0d0;
+        background: #ffffff;
+    }
+    .nav-part { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-part > span { font-weight: 700; margin-right: 8px; font-size: 14px; }
+    .nav-num {
+        width: 28px; height: 28px;
+        font-family: inherit; font-size: 13px;
+        border: 1px solid #767676; background: #fff; cursor: pointer;
+    }
+    .nav-num:hover { border-color: #000; }
+    .nav-num.answered { background: #e5e5e5; border-color: #333; font-weight: 700; }
+    .nav-num.correct { background: #1e8e3e; border-color: #1e8e3e; color: #fff; }
+    .nav-num.wrong { background: #d4002a; border-color: #d4002a; color: #fff; }
+
+    .btn-submit {
+        font-family: inherit; font-size: 14px; font-weight: 700;
+        background: #000; color: #fff; border: 1px solid #000;
+        padding: 8px 18px; cursor: pointer; white-space: nowrap;
+    }
+    .btn-submit:hover { background: #333; }
+    .btn-submit:disabled { background: #a0a0a0; border-color: #a0a0a0; cursor: not-allowed; }
+
+    /* ---------- HIGHLIGHT & NOTES ---------- */
+    mark.hl { background: #ffeb3b; color: inherit; cursor: pointer; padding: 0; }
+    mark.hl.has-note { background: #cfe3ff; border-bottom: 2px solid #0b57d0; }
+    mark.hl.note-end::after { content: "📝"; font-size: 11px; margin-left: 2px; }
+    .hl-menu, .note-pop {
+        position: fixed; display: none; z-index: 1000;
+        background: #fff; border: 1px solid #767676;
+        box-shadow: 0 3px 10px rgba(0,0,0,.2);
+        font-family: Arial, Helvetica, sans-serif;
+    }
+    .hl-menu button {
+        display: block; width: 100%; min-width: 120px; text-align: left;
+        padding: 8px 16px; border: none; background: #fff;
+        font: 14px Arial, Helvetica, sans-serif; cursor: pointer;
+    }
+    .hl-menu button:hover { background: #e8eef9; }
+    .hl-menu button + button { border-top: 1px solid #eee; }
+    .note-pop { padding: 10px; width: 270px; }
+    .note-pop .np-title { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+    .note-pop .np-quote { font-size: 12px; color: #555; font-style: italic; margin-bottom: 6px; max-height: 40px; overflow: hidden; }
+    .note-pop textarea {
+        width: 100%; height: 90px; resize: vertical; padding: 6px;
+        font: 14px Arial, Helvetica, sans-serif; border: 1px solid #767676;
+    }
+    .note-pop .np-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 8px; }
+    .note-pop .np-actions button { font: 13px Arial; padding: 4px 12px; border: 1px solid #767676; background: #fff; cursor: pointer; }
+    .note-pop .np-actions .np-save { background: #000; color: #fff; border-color: #000; }
+    .part-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+    .hl-hint { font-size: 12px; color: #666; }
+
+    @media (max-width: 900px) {
+        body { overflow: auto; height: auto; display: block; }
+        .dashboard { flex-direction: column; }
+        .reading-panel, .quiz-panel { width: 100%; padding: 20px; overflow: visible; }
+        .divider { flex: 0 0 8px; border: none; border-top: 1px solid #d0d0d0; border-bottom: 1px solid #d0d0d0; }
+        .topbar { height: auto; flex-wrap: wrap; gap: 8px; padding: 10px 16px; }
+        .navbar { position: sticky; bottom: 0; height: auto; padding: 8px 12px; flex-wrap: wrap; }
+        .candidate { font-size: 13px; }
+    }
+
+    .passage-sub { text-align: center; font-style: italic; font-size: 15px; margin: -12px 0 20px; color: #333; }
+    .reading-panel p .para-letter { font-weight: 700; margin-right: 8px; }
+    .reading-panel p.bullet { padding-left: 22px; text-indent: -14px; }
+    .notes-box p { margin: 6px 0; line-height: 2.3; }
+    .mc-question { font-size: 15px; line-height: 1.6; margin-bottom: 10px; }
+    .opt-list { margin: 6px 0 0 0; padding-left: 0; list-style: none; }
+    .opt-list li { margin-bottom: 4px; }
+    .tf-options label b { margin-right: 2px; }
+    .list-box { border: 1px solid #000; padding: 10px 18px; margin: 6px 0 16px; width: fit-content; max-width: 100%; line-height: 1.7; font-size: 15px; }
+    .list-box h3 { text-align: center; font-size: 15px; margin-bottom: 4px; }
+    .list-box .li { display: flex; gap: 12px; }
+    .list-box .li b { min-width: 30px; }
+    .sel-item { margin-bottom: 12px; }
+    .sel-row { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.5; }
+    .sel-row > b { min-width: 22px; }
+    .sel-row > span { flex: 0 1 auto; }
+    .sel-row select { font: 14px Arial, Helvetica, sans-serif; height: 28px; min-width: 84px; border: 1px solid #767676; background: #fff; padding: 0 4px; cursor: pointer; }
+    .sel-row select:focus { outline: 2px solid #0b57d0; }
+    .sel-row select.correct { border: 2px solid #1e8e3e; background: #e9f6ec; }
+    .sel-row select.wrong { border: 2px solid #d4002a; background: #fdecee; }
+    .sel-row select:disabled { color: #000; opacity: 1; }
+  .dz{display:inline-block;min-width:150px;min-height:28px;padding:3px 10px;margin:2px 3px;border:1px dashed #555;border-radius:3px;text-align:center;vertical-align:middle;cursor:pointer;background:#fff;line-height:1.4}
+  .dz.filled{border-style:solid;background:#f6f6f2}
+  .dz.over{background:#eef4ff;border-color:#1a5fb4}
+  .dz.correct{background:#d8f0dd;border-color:#2e7d32}
+  .dz.wrong{background:#f8d7db;border-color:#c62828}
+  .dn-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .dn-chip{border:1px solid #888;border-radius:3px;padding:5px 10px;background:#fff;cursor:grab;user-select:none}
+  .dn-chip.used{opacity:.35}
+  .dn-chip.picked{outline:2px solid #1a5fb4;background:#eef4ff}
+  .dn-chip.dragging{opacity:.5}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-left">
+        <span class="logo">IELTS</span>
+        <span class="candidate"><a href="https://www.facebook.com/nvtielts/" target="_blank" rel="noopener">Nguyễn Văn Thắng</a></span>
+    </div>
+    <div class="topbar-right">
+        <span class="score" id="scoreDisplay">0 / 14</span>
+        <button class="btn-reset" id="resetQuizBtn">Làm lại</button>
+    </div>
+</header>
+
+<div class="part-bar">
+    <div><strong>Part 3</strong><br>Read the text and answer questions 27–40.</div>
+</div>
+
+<main class="dashboard">
+    <section class="reading-panel">
+        <h1>Rights for apes</h1>
+        <div class="passage-sub">Humans have rights, other animals don't – no matter how human-like they are. Kate Douglas investigates the controversial campaign to get that changed.</div>
+        <p>A growing number of people across the world are attempting to persuade governments to grant great apes rudimentary 'human rights'. They argue that great apes are enough like us to deserve special treatment over other animals. The campaign has gathered momentum over the past few years and is stirring up a good deal of controversy. Various religious groups and the human rights charity, Amnesty International, point out that we have a long way to go to secure rights for humans before we start thinking about animals. Other critics argue that the proposal is not radical enough and should be extended to other intelligent social animals such as elephants and dolphins, and potentially to all animals.</p>
+        <p>The Great Ape Project (GAP) is an international organisation that has been lobbying for legal rights for apes since 1993. The project has had some degree of success. New Zealand considered the possibility of extending human rights to great apes in 1999 as part of its new animal welfare bill. In the end, the bill did not go as far as granting apes individual legal rights, but did give them special status. Testing or teaching involving apes now requires government approval and must demonstrate that any likely benefits are not outweighed by harm to the individual animal. In effect that means no biomedical testing, only studies that increase our understanding of these species. The practice of using apes in biomedical research has also effectively ended in Europe now.</p>
+        <p>So with all this legal protection in place, what's the big deal about individual rights? GAP campaigners say that these regulations don't go far enough and they still allow people who own great apes to lawfully neglect their needs. Michele Stumpe, a lawyer based in the US, points out that without rights, animals are mere property and their owners have no obligation to consider their best interests. Legally, however, only 'persons' can have 'rights', which is why the law needs to be changed to recognise the 'personhood' of apes.</p>
+        <p>Stumpe says that one reason for the resistance is the use of terms like 'rights' and 'personhood'. 'It seems like a radical idea and that scares people, but when we talk about rights, it really just means protection in layman's terms,' she says. For the philosopher Peter Singer (Princeton University), the opposition runs deeper than just semantics. He says the great apes are 'the victims of arbitrary discrimination', or what he calls 'speciesism'. He makes an argument on moral grounds for extending human rights to all beings that show intelligence and awareness – including some level of self-awareness – and have emotional and social needs. That means going beyond the boundaries of our own species – and therein lies the problem. 'It's that gulf between humans and animals that people want to maintain,' he says. Others take a similar view. It requires a radical shift in people's ideas about themselves, according to Ian Redmond, chief consultant for the UN Great Apes Survival Project. Gary Francione, a leading animal-rights lawyer from Rutgers University in Newark, New Jersey, and a member of the original GAP group, calls it 'spiritual superiority. We just think we're special because we're human.'</p>
+        <p>Those less sympathetic to the animal rights agenda see things rather differently. Some argue that beyond the species barrier lies a slippery slope. 'Mice share around 90 per cent of human DNA: should they get 90 per cent of human rights?' asks geneticist Steve Jones from University College, London. He is concerned that giving rights to great apes would be the beginning of the end of all research with animals. Singer accepts that there is a question about where you draw the line, but sees no reason for that to stop society from taking the first step. 'The strongest and clearest case is with great apes, but we're open to arguments that it could be extended to other mammals,' he says.</p>
+        <p>Some take it even further. Francione no longer supports the idea of extending rights to great apes on the basis that their minds are like ours. Instead, he argues that all sentient beings should have just one right: the right not to be treated as the property of humans. He believes his approach has the advantage of simplicity, because sentience – the ability to feel pain or distress – is an objective quality, and because it would bring an end to captive animals altogether. It would make it illegal to breed any animals, including agricultural animals and even pets. His ideas highlight a logical inconsistency at the heart of the GAP agenda: it seeks to give legal rights to animals but does not give them the right to be free. Francione's approach is certainly several steps too far for many people.</p>
+        <p>It is not clear what GAP's proposals mean for wild apes, and even some of the animals' most outspoken defenders are not convinced that giving them human rights is the best way to protect them. Primatologist Frans de Waal, from the Yerkes Regional Primate Research Center in Atlanta, US, says 'The concept of rights applies only to those capable of carrying responsibilities within our society.' He believes the emphasis should be on the obligations humans have towards other animals, both for their care and for their conservation.</p>
+        <p>Redmond, on the other hand, suggests that applying GAP principles to wild populations might lead to increased penalties for killing apes or even give them land rights, though he admits the latter is unlikely. At the very least, an increased regard for the well-being of apes among people in western countries would lead to a decreased demand for animals being kidnapped from the wild and then exported to zoos, wildlife parks or private collectors.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <section class="quiz-panel" id="quizPanel">
+        <div class="summary" id="summary"></div>
+        <div id="quiz-container"></div>
+    </section>
+</main>
+
+<footer class="navbar">
+    <div class="nav-part" id="navPart"><span>Part 3</span></div>
+    <button class="btn-submit" id="navSubmitBtn">Nộp bài</button>
+</footer>
+
+<div class="toast" id="toast"></div>
+<div class="hl-menu" id="hlMenu"></div>
+<div class="note-pop" id="notePop">
+    <div class="np-title">Notes</div>
+    <div class="np-quote" id="npQuote"></div>
+    <textarea id="npText" placeholder="Ghi chú của bạn..."></textarea>
+    <div class="np-actions">
+        <button id="npDelete">Delete</button>
+        <button id="npCancel">Cancel</button>
+        <button class="np-save" id="npSave">Save</button>
+    </div>
+</div>
+
+<script>
+    const YN = ['YES', 'NO', 'NOT GIVEN'].map(v => ({ v, label: v }));
+    const mcOpts = o => Object.entries(o).map(([v, t]) => ({ v, label: `<b>${v}</b>&nbsp; ${t}` }));
+    const WORDS = { A: `experience`, B: `well-being`, C: `knowledge`, D: `regulations`, E: `charities`, F: `research`, G: `dolphins`, H: `needs`, J: `species` };
+    const TEST = {
+        part: 3,
+        answers: {
+            27: `J`, 28: `D`, 29: `F`, 30: `B`, 31: `C`,
+            32: `C`, 33: `D`, 34: `A`, 35: `B`, 36: `A`,
+            37: `NOT GIVEN`, 38: `NO`, 39: `NOT GIVEN`, 40: `YES`
+        },
+        blocks: [
+            {
+                type: 'dragnotes', title: `Questions 27–31`, gaps: [27, 28, 29, 30, 31],
+                options: Object.entries(WORDS).map(([v, label]) => ({ v, label })), labels: WORDS,
+                instr: `<p>Complete the summary using the list of words below.</p><p>Write the correct letter in boxes 27–31 on your answer sheet.</p>`,
+                html: `<p>Some people believe that the campaign to grant human rights to the great apes does not go far enough. They want it to include other {{27}} that are judged to demonstrate understanding. One country introduced {{28}} which went some way to protecting the apes. As a result, anyone who is interested in using apes for {{29}} must first obtain the official go-ahead from the state. They will have to prove that any advances gained do not come at the expense of the animal's {{30}}. So researchers can now only work on projects that may lead to the acquisition of further {{31}} about the way apes function and interact.</p>`
+            },
+            {
+                type: 'radio', title: `Questions 32–36`,
+                instr: `<p>Choose the correct letter, <b>A, B, C</b> or <b>D</b>.</p><p>Write the correct letter in boxes 32–36 on your answer sheet.</p>`,
+                items: [
+                    { n: 32, text: `Why does Stumpe refer to 'layman's terms'?`, options: mcOpts({ A: `to show that many people hold extreme views about animals`, B: `to suggest that campaigners are reluctant to criticise the law`, C: `to suggest that such inflated terminology is unnecessary`, D: `to argue that most people are not interested in protecting animals` }) },
+                    { n: 33, text: `According to Singer, what is the root of the problem?`, options: mcOpts({ A: `Levels of intelligence and awareness differ between species.`, B: `People disagree on how intelligent animals like apes are.`, C: `Moral principles are not easy for everyone to understand.`, D: `Human beings want to see themselves as separate from animals.` }) },
+                    { n: 34, text: `If Francione's current idea was implemented,`, options: mcOpts({ A: `sentient animals could not be kept in cages.`, B: `any form of large-scale agriculture would cease to exist.`, C: `great apes would be granted all the same rights as humans.`, D: `people could no longer offer shelter to an animal.` }) },
+                    { n: 35, text: `What is the writer's attitude to Francione's theory?`, options: mcOpts({ A: `She is suspicious of the reasoning behind it.`, B: `She is doubtful of its chances of being generally accepted.`, C: `She is reassured by the impartial way it is expressed.`, D: `She is pleased by its logical development.` }) },
+                    { n: 36, text: `How does de Waal change the perspective of the animal rights discussion?`, options: mcOpts({ A: `He recommends focusing on the way people look after animals.`, B: `He would give rights only to those animals with a moral sense.`, C: `He says that society should learn to be responsible for all of humanity.`, D: `He thinks that conservation of endangered species should come first.` }) }
+                ]
+            },
+            {
+                type: 'radio', title: `Questions 37–40`, options: YN,
+                instr: `<p>Do the following statements agree with the claims of the writer in Reading Passage 3?</p><p>In boxes 37–40 on your answer sheet, write</p>
+                    <table class="tfng-key"><tr><td><b>YES</b></td><td>if the statement agrees with the claims of the writer</td></tr><tr><td><b>NO</b></td><td>if the statement contradicts the claims of the writer</td></tr><tr><td><b>NOT GIVEN</b></td><td>if it is impossible to say what the writer thinks about this</td></tr></table>`,
+                items: [
+                    { n: 37, text: `Particularly valuable animals in captivity are more likely to be protected by law.` },
+                    { n: 38, text: `De Waal highlights the need to give human rights to higher order animals.` },
+                    { n: 39, text: `If GAP beliefs were implemented in the wild, the survival rate of the larger apes would increase.` },
+                    { n: 40, text: `If people in Western countries, for example, learned to consider apes' needs, fewer apes would be captured for sale.` }
+                ]
+            }
+        ],
+        exp: {
+            27: {
+                kw: `does not go far enough, include other ___ that <b>demonstrate understanding</b>`, loc: `Đoạn 1, câu cuối`,
+                quote: `Other critics argue that the proposal is <b>not radical enough</b> and should be extended to <b>other intelligent social animals such as elephants and dolphins</b>, and potentially to all animals.`,
+                vi: `"does not go far enough" = "not radical enough" (chưa đủ triệt để). "demonstrate understanding" ứng với "intelligent". Voi và cá heo chỉ là <b>ví dụ</b> của các loài khác, nên từ khái quát cần điền là <b>species</b> (loài). Đáp án: <b>J</b>.`,
+                tip: `Đừng chọn G (dolphins). "other dolphins" không hợp nghĩa, vì cá heo chỉ là một trong các ví dụ.`
+            },
+            28: {
+                kw: `one country introduced ___ which <b>went some way to protecting</b> the apes`, loc: `Đoạn 2, câu 3–4`,
+                quote: `<b>New Zealand</b> considered the possibility of extending human rights to great apes in 1999 as part of its new <b>animal welfare bill</b>. In the end, the bill did not go as far as granting apes individual legal rights, but <b>did give them special status</b>.`,
+                vi: `"One country" = New Zealand. "animal welfare bill" (dự luật phúc lợi động vật) là một bộ <b>quy định</b>. "went some way to protecting" (phần nào bảo vệ) = không trao quyền cá nhân nhưng có trao "special status" (quy chế đặc biệt). Đáp án: <b>D</b> (regulations).`,
+                tip: `"went some way" nghĩa là "được một phần". Nó khớp với ý "did not go as far as..., but did give them special status".`
+            },
+            29: {
+                kw: `using apes for ___ must first obtain the <b>official go-ahead from the state</b>`, loc: `Đoạn 2, câu 5`,
+                quote: `<b>Testing or teaching</b> involving apes now <b>requires government approval</b>...`,
+                vi: `"official go-ahead from the state" = "government approval" (sự chấp thuận của chính phủ). Việc sử dụng vượn là "testing or teaching" (thử nghiệm, nghiên cứu khoa học), tức là <b>research</b>. Đáp án: <b>F</b>.`,
+                tip: ``
+            },
+            30: {
+                kw: `advances do not come <b>at the expense of</b> the animal's ___`, loc: `Đoạn 2, câu 5`,
+                quote: `...must demonstrate that any likely <b>benefits are not outweighed by harm to the individual animal</b>.`,
+                vi: `"advances" = "benefits", "come at the expense of" (đánh đổi bằng) ứng với "harm" (tổn hại). Thứ không được bị tổn hại là sự khỏe mạnh, phúc lợi của con vật: <b>well-being</b>. Đáp án: <b>B</b>.`,
+                tip: `Đừng chọn H (needs). "at the expense of the animal's needs" không khớp với "harm to the individual animal" bằng "well-being".`
+            },
+            31: {
+                kw: `acquisition of further ___ about the way apes <b>function and interact</b>`, loc: `Đoạn 2, câu 6`,
+                quote: `In effect that means no biomedical testing, <b>only studies that increase our understanding of these species</b>.`,
+                vi: `"can now only work on projects" = "only studies", "acquisition of further ___" = "increase our understanding". Hiểu biết thêm chính là <b>knowledge</b>. Đáp án: <b>C</b>.`,
+                tip: ``
+            },
+            32: {
+                kw: `Stumpe refer to <b>'layman's terms'</b>`, loc: `Đoạn 4, câu 1–2`,
+                quote: `Stumpe says that one reason for the resistance is <b>the use of terms like 'rights' and 'personhood'</b>. 'It seems like a radical idea and that scares people, but when we talk about rights, <b>it really just means protection in layman's terms</b>,' she says.`,
+                vi: `Stumpe cho rằng các thuật ngữ nghe "to tát" như "rights" hay "personhood" khiến mọi người sợ. Nói bằng ngôn ngữ bình dân ("layman's terms") thì nó chỉ đơn giản là "protection" (sự bảo vệ). Ý của bà: những thuật ngữ phóng đại đó là không cần thiết. Đáp án: <b>C</b>.`,
+                opts: {
+                    A: `Sai. Bà nói các thuật ngữ khiến người ta sợ, chứ không nói nhiều người có quan điểm cực đoan.`,
+                    B: `Sai. Bài không nhắc đến việc các nhà vận động ngại phê phán luật pháp.`,
+                    C: `Đúng. "inflated terminology" (thuật ngữ phóng đại) = "terms like 'rights' and 'personhood'" nghe "radical", trong khi nghĩa thật chỉ là "protection".`,
+                    D: `Sai. Bài không nói đa số không quan tâm bảo vệ động vật.`
+                },
+                tip: ``
+            },
+            33: {
+                kw: `according to <b>Singer</b>, the <b>root of the problem</b>`, loc: `Đoạn 4, giữa đoạn`,
+                quote: `For the philosopher Peter Singer..., <b>the opposition runs deeper than just semantics</b>... That means going beyond the boundaries of our own species – <b>and therein lies the problem</b>. '<b>It's that gulf between humans and animals that people want to maintain</b>,' he says.`,
+                vi: `"root of the problem" = "the opposition runs deeper" / "therein lies the problem" (vấn đề nằm ở đó). Singer nói con người muốn giữ "gulf" (hố ngăn cách) giữa người và động vật, tức là muốn thấy mình tách biệt khỏi động vật. Đáp án: <b>D</b>.`,
+                opts: {
+                    A: `Sai. Singer nói về các tiêu chí trí tuệ và nhận thức để trao quyền, nhưng không cho rằng sự khác biệt trí tuệ giữa các loài là gốc rễ vấn đề.`,
+                    B: `Sai. Bài không nói mọi người tranh cãi về độ thông minh của vượn.`,
+                    C: `Sai. Bài không nói các nguyên tắc đạo đức khó hiểu.`,
+                    D: `Đúng. "separate from animals" = "that gulf between humans and animals", "want to see themselves" = "want to maintain".`
+                },
+                tip: `Cụm "therein lies the problem" là chỉ dấu trực tiếp cho câu hỏi về "root of the problem".`
+            },
+            34: {
+                kw: `If <b>Francione's current idea</b> was implemented`, loc: `Đoạn 6`,
+                quote: `...all sentient beings should have just one right: <b>the right not to be treated as the property of humans</b>... because it would <b>bring an end to captive animals altogether</b>. It would make it illegal to breed any animals, including agricultural animals and even pets.`,
+                vi: `"current idea" = quan điểm hiện tại, không phải quan điểm cũ ("no longer supports..."). Nếu áp dụng, việc nuôi nhốt động vật sẽ chấm dứt hoàn toàn ("bring an end to captive animals"). "kept in cages" (nhốt trong lồng) = "captive". Đáp án: <b>A</b>.`,
+                opts: {
+                    A: `Đúng. "could not be kept in cages" = "bring an end to captive animals altogether".`,
+                    B: `Sai. Bài chỉ nói cấm <b>nhân giống</b> vật nuôi nông nghiệp. Nói mọi hình thức nông nghiệp quy mô lớn sẽ biến mất là suy diễn quá xa.`,
+                    C: `Sai. Francione đề xuất <b>chỉ một quyền duy nhất</b>, không phải tất cả các quyền như con người.`,
+                    D: `Sai. Bài nói cấm <b>nhân giống</b> thú cưng ("breed... even pets"), không nói cấm cưu mang hay che chở động vật.`
+                },
+                tip: `Chú ý từ "current" trong câu hỏi. Đoạn 6 có cả quan điểm cũ (vượn có trí tuệ giống người) và quan điểm mới (một quyền duy nhất).`
+            },
+            35: {
+                kw: `<b>writer's attitude</b> to Francione's theory`, loc: `Đoạn 6, câu cuối`,
+                quote: `<b>Francione's approach is certainly several steps too far for many people.</b>`,
+                vi: `"several steps too far for many people" (đi quá xa nhiều bước đối với nhiều người) cho thấy tác giả nghi ngờ lý thuyết này sẽ được số đông chấp nhận. Đáp án: <b>B</b>.`,
+                opts: {
+                    A: `Sai. Tác giả không nghi ngờ lập luận. Ngược lại, bà thừa nhận ý tưởng của Francione chỉ ra một mâu thuẫn logic trong chương trình của GAP.`,
+                    B: `Đúng. "doubtful of its chances of being generally accepted" = "several steps too far for many people".`,
+                    C: `Sai. Không có chi tiết nào về cách diễn đạt công bằng, khách quan.`,
+                    D: `Sai. Tác giả không bày tỏ sự hài lòng.`
+                },
+                tip: `Câu hỏi về thái độ của tác giả thường có đáp án nằm ở những câu nhận xét của chính tác giả, ở đây là câu cuối đoạn.`
+            },
+            36: {
+                kw: `<b>de Waal</b> change the perspective`, loc: `Đoạn 7`,
+                quote: `'The concept of rights applies only to those capable of carrying responsibilities within our society.' He believes <b>the emphasis should be on the obligations humans have towards other animals, both for their care and for their conservation</b>.`,
+                vi: `De Waal chuyển trọng tâm từ "quyền của động vật" sang "nghĩa vụ của con người" đối với động vật. "the way people look after animals" (cách con người chăm sóc động vật) = "obligations humans have... for their care". Đáp án: <b>A</b>.`,
+                opts: {
+                    A: `Đúng. "focusing on" = "the emphasis should be on", "look after" = "care".`,
+                    B: `Sai. Ông nói quyền chỉ dành cho những ai có thể gánh vác trách nhiệm trong xã hội <b>loài người</b>. Ông không đề xuất trao quyền cho động vật có "moral sense".`,
+                    C: `Sai. Ông nói về trách nhiệm đối với <b>động vật</b>, không phải với toàn nhân loại.`,
+                    D: `Sai. "conservation" chỉ là một nửa ("both for their care and for their conservation"), và ông không nói bảo tồn phải ưu tiên hàng đầu.`
+                },
+                tip: ``
+            },
+            37: {
+                kw: `<b>particularly valuable</b> animals in captivity more likely to be protected`, loc: `Toàn bài (đặc biệt đoạn 2–3)`,
+                quote: `GAP campaigners say that these regulations don't go far enough and they still allow people who own great apes to lawfully neglect their needs... without rights, animals are mere property...`,
+                vi: `Bài nói về việc bảo vệ pháp lý cho vượn nói chung, và việc vật nuôi bị coi là tài sản ("property"). Tuy nhiên bài <b>không hề</b> đề cập đến việc động vật có giá trị cao hơn thì được pháp luật bảo vệ nhiều hơn. Đáp án: <b>NOT GIVEN</b>.`,
+                tip: `"property" (tài sản) dễ khiến ta liên tưởng đến "valuable", nhưng bài không so sánh mức độ bảo vệ theo giá trị.`
+            },
+            38: {
+                kw: `de Waal <b>highlights the need to give human rights</b> to higher order animals`, loc: `Đoạn 7`,
+                quote: `...even some of the animals' most outspoken defenders <b>are not convinced that giving them human rights is the best way to protect them</b>. Primatologist Frans de Waal... says '<b>The concept of rights applies only to those capable of carrying responsibilities within our society</b>.'`,
+                vi: `De Waal là một trong những người <b>không tin</b> rằng trao quyền con người là cách tốt nhất để bảo vệ động vật. Ông cho rằng quyền chỉ áp dụng cho những ai gánh vác được trách nhiệm trong xã hội. Đề nói ông nhấn mạnh <b>cần</b> trao quyền, ngược với bài. Đáp án: <b>NO</b>.`,
+                tip: `"outspoken defenders" (những người bảo vệ nhiệt thành) có thể khiến ta nghĩ de Waal ủng hộ việc trao quyền. Hãy đọc kỹ vế sau: "are not convinced".`
+            },
+            39: {
+                kw: `GAP beliefs in the wild, <b>survival rate</b> would increase`, loc: `Đoạn 8, câu 1`,
+                quote: `Redmond... suggests that applying GAP principles to wild populations <b>might lead to increased penalties for killing apes or even give them land rights</b>, though he admits the latter is unlikely.`,
+                vi: `Bài chỉ nói việc áp dụng nguyên tắc GAP cho vượn hoang dã <b>có thể</b> dẫn đến hình phạt nặng hơn cho việc giết vượn, hoặc trao quyền đất đai. Bài không nói gì về tỉ lệ sống sót ("survival rate") của chúng. Đáp án: <b>NOT GIVEN</b>.`,
+                tip: `Hình phạt nặng hơn có thể khiến vượn sống sót nhiều hơn, nhưng đó là suy luận của người đọc. Bài không nói như vậy.`
+            },
+            40: {
+                kw: `<b>Western countries</b> consider apes' needs, <b>fewer apes captured for sale</b>`, loc: `Đoạn 8, câu cuối`,
+                quote: `At the very least, <b>an increased regard for the well-being of apes among people in western countries</b> would lead to <b>a decreased demand for animals being kidnapped from the wild</b> and then exported to zoos, wildlife parks or private collectors.`,
+                vi: `"learned to consider apes' needs" = "an increased regard for the well-being of apes", "fewer apes would be captured for sale" = "a decreased demand for animals being kidnapped from the wild and then exported" (bị bắt từ tự nhiên rồi xuất khẩu đến sở thú, nhà sưu tầm). Đáp án: <b>YES</b>.`,
+                tip: ``
+            }
+        }
+    };
+
+    // ================== ENGINE ==================
+    const NUMS = [];
+    const blockOf = {};
+    TEST.blocks.forEach(b => {
+        const ns = (b.type === 'notes' || b.type === 'dragnotes') ? b.gaps : b.type === 'multi' ? b.nums : b.items.map(i => i.n);
+        ns.forEach(n => { NUMS.push(n); blockOf[n] = b; });
+    });
+    NUMS.sort((a, b) => a - b);
+    const TOTAL = NUMS.length;
+
+    const emptyUser = () => { const u = {}; NUMS.forEach(n => u[n] = ""); return u; };
+    let user = emptyUser();
+    let submitted = false;
+    const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const isGap = n => blockOf[n].type === 'notes';
+    const norm = s => s.trim().toLowerCase().replace(/\s+/g, ' ');
+
+    function isCorrect(n) {
+        const v = user[n];
+        if (!v) return false;
+        if (blockOf[n].type === 'multi') return blockOf[n].correct.includes(v);
+        const a = TEST.answers[n];
+        return Array.isArray(a) ? a.map(norm).includes(norm(v)) : v === a;
+    }
+    function label(n, v) {
+        const b = blockOf[n];
+        if (!v) return '(bỏ trống)';
+        return b.labels && b.labels[v] ? `${esc(v)} (${b.labels[v]})` : esc(v);
+    }
+    const correctVal = n => Array.isArray(TEST.answers[n]) ? TEST.answers[n][0] : TEST.answers[n];
+
+    function gap(n) {
+        return `<input type="text" class="gap" id="inp-${n}" placeholder="${n}" autocomplete="off" spellcheck="false" value="${esc(user[n])}" ${submitted ? 'disabled' : ''}>`;
+    }
+
+    function expHtml(n) {
+        const e = TEST.exp[n], ok = isCorrect(n);
+        let h = `<div class="verdict">${ok ? '✓ Đúng' : '✗ Sai'} | Câu ${n}: Bạn trả lời: <u>${label(n, user[n])}</u> | Đáp án: <u>${label(n, correctVal(n))}</u></div>`;
+        if (e.kw) h += `<p><b>🔑 Từ khóa:</b> ${e.kw}</p>`;
+        h += `<p><b>📍 Vị trí:</b> ${e.loc}</p><div class="quote">${e.quote}</div><p><b>📖 Giải thích:</b> ${e.vi}</p>`;
+        if (e.opts) h += `<p><b>Phân tích từng phương án:</b></p><ul class="opt-list">${Object.entries(e.opts).map(([L, w]) => `<li>${L === correctVal(n) ? '✅' : '❌'} <b>${L}</b>: ${w}</li>`).join('')}</ul>`;
+        if (e.tip) h += `<div class="tip">💡 <b>Mẹo:</b> ${e.tip}</div>`;
+        return h;
+    }
+
+    function multiExp(b, sel, cnt) {
+        const e = TEST.exp[b.nums[0]];
+        let h = `<div class="verdict">${cnt === b.correct.length ? '✓ Đúng' : cnt ? '◐ Đúng một phần' : '✗ Sai'} | Câu ${b.nums[0]}–${b.nums[b.nums.length - 1]}: Bạn chọn: <u>${sel.length ? sel.slice().sort().join(', ') : '(bỏ trống)'}</u> | Đáp án: <u>${b.correct.join(', ')}</u> (đúng ${cnt}/${b.correct.length})</div>`;
+        if (e.kw) h += `<p><b>🔑 Từ khóa:</b> ${e.kw}</p>`;
+        if (e.loc) h += `<p><b>📍 Vị trí:</b> ${e.loc}</p>`;
+        if (e.quote) h += `<div class="quote">${e.quote}</div>`;
+        if (e.vi) h += `<p><b>📖 Giải thích:</b> ${e.vi}</p>`;
+        if (e.opts) h += `<p><b>Phân tích từng phương án:</b></p><ul class="opt-list">${Object.entries(e.opts).map(([L, w]) => `<li>${b.correct.includes(L) ? '✅' : '❌'} <b>${L}</b>: ${w}</li>`).join('')}</ul>`;
+        if (e.tip) h += `<div class="tip">💡 <b>Mẹo:</b> ${e.tip}</div>`;
+        return h;
+    }
+
+    let dnPick = null;
+    function rerenderKeep() {
+        const qp = document.getElementById('quizPanel'), y = qp.scrollTop;
+        renderQuiz(); qp.scrollTop = y;
+    }
+
+    function renderBlock(b) {
+        const dis = submitted ? 'disabled' : '';
+        let h = `<div class="q-block"><h2>${b.title}</h2><div class="q-instr">${b.instr}</div>`;
+        if (b.type === 'radio') {
+            if (b.prompt) h += `<div class="mc-question">${b.prompt}</div>`;
+            for (const it of b.items) {
+                const opts = it.options || b.options;
+                h += `<div class="tf-item" id="q-${it.n}">
+                    <div class="tf-stmt"><b>${it.n}</b>${it.text}</div>
+                    <div class="tf-options">
+                        ${opts.map(o => `<label data-val="${o.v}"><input type="radio" name="q${it.n}" value="${o.v}" ${user[it.n] === o.v ? 'checked' : ''} ${dis}> ${o.label}</label>`).join('')}
+                    </div>
+                    <div class="exp" id="exp-${it.n}"></div>
+                </div>`;
+            }
+        } else if (b.type === 'notes') {
+            h += `<div class="notes-box">${b.html.replace(/\{\{(\d+)\}\}/g, (m, n) => `<span id="q-${n}">${gap(+n)}</span>`)}</div>`;
+            h += `<div class="notes-exp-title">Giải thích chi tiết câu ${b.gaps[0]}–${b.gaps[b.gaps.length - 1]}</div>`;
+            h += b.gaps.map(n => `<div class="exp" id="exp-${n}"></div>`).join('');
+        } else if (b.type === 'multi') {
+            const chosen = b.nums.map(k => user[k]).filter(Boolean);
+            h += `<div class="tf-item" id="q-${b.nums[0]}"><span id="q-${b.nums[1]}"></span>
+                <div class="tf-stmt">${b.question}</div>
+                <div class="tf-options multi-opts">
+                    ${b.options.map(o => `<label data-val="${o.v}"><input type="checkbox" name="m${b.nums[0]}" value="${o.v}" ${chosen.includes(o.v) ? 'checked' : ''} ${dis}><b>${o.v}</b><span>${o.label}</span></label>`).join('')}
+                </div>
+                <div class="exp" id="exp-${b.nums[0]}"></div>
+            </div>`;
+        } else if (b.type === 'dragnotes') {
+            const used = b.gaps.map(k => user[k]).filter(Boolean);
+            const lab = v => b.options.find(o => o.v === v).label;
+            h += `<div class="notes-box">${b.html.replace(/\{\{(\d+)\}\}/g, (m, n) => {
+                const v = user[+n];
+                return `<span class="dz ${v ? 'filled' : ''}" id="q-${n}" data-n="${n}" title="${v ? 'Bấm để xóa' : ''}">${v ? `<b>${v}</b>&nbsp;${lab(v)}` : `<b>${n}</b>`}</span>`;
+            })}</div>`;
+            h += `<div class="list-box dn-list">${b.options.map(o => `<span class="dn-chip ${used.includes(o.v) ? 'used' : ''}" draggable="${!submitted}" data-v="${o.v}"><b>${o.v}</b>&nbsp;${o.label}</span>`).join('')}</div>`;
+            h += `<div class="notes-exp-title">Giải thích chi tiết câu ${b.gaps[0]}–${b.gaps[b.gaps.length - 1]}</div>`;
+            h += b.gaps.map(n => `<div class="exp" id="exp-${n}"></div>`).join('');
+        } else if (b.type === 'grid') {
+            h += `<table class="grid-tbl"><thead><tr><th></th>${b.options.map(o => `<th>${o}</th>`).join('')}</tr></thead><tbody>`;
+            for (const it of b.items) {
+                h += `<tr id="q-${it.n}"><td class="grid-q"><b>${it.n}</b> ${it.text}</td>${b.options.map(o => `<td><label data-val="${o}" title="${o}"><input type="radio" name="q${it.n}" value="${o}" aria-label="${it.n} ${o}" ${user[it.n] === o ? 'checked' : ''} ${dis}></label></td>`).join('')}</tr>`;
+            }
+            h += `</tbody></table><div class="notes-exp-title">Giải thích chi tiết câu ${b.items[0].n}–${b.items[b.items.length - 1].n}</div>`;
+            h += b.items.map(it => `<div class="exp" id="exp-${it.n}"></div>`).join('');
+        } else if (b.type === 'select') {
+            if (b.listHtml) h += `<div class="list-box">${b.listHtml}</div>`;
+            for (const it of b.items) {
+                h += `<div class="sel-item" id="q-${it.n}">
+                    <div class="sel-row"><b>${it.n}</b><span>${it.text}</span>
+                        <select id="sel-${it.n}" aria-label="Question ${it.n}" ${dis}>
+                            <option value=""></option>
+                            ${b.options.map(o => `<option value="${o}" ${user[it.n] === o ? 'selected' : ''}>${o}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="exp" id="exp-${it.n}"></div>
+                </div>`;
+            }
+        }
+        return h + `</div>`;
+    }
+
+    function renderQuiz() {
+        document.getElementById('quiz-container').innerHTML =
+            TEST.blocks.map(renderBlock).join('') +
+            `<button class="btn-submit" id="submitQuizBtn" style="width:100%;padding:12px" ${submitted ? 'disabled' : ''}>Nộp bài và xem giải thích</button>`;
+
+        NUMS.forEach(n => {
+            const b = blockOf[n];
+            if (b.type === 'notes') {
+                document.getElementById(`inp-${n}`).addEventListener('input', e => { user[n] = e.target.value.trim(); updateNav(); });
+            } else if (b.type === 'dragnotes') {
+                if (n !== b.gaps[0] || submitted) return;
+                const put = (k, v) => { b.gaps.forEach(g => { if (user[g] === v) user[g] = ""; }); user[k] = v; dnPick = null; rerenderKeep(); };
+                const blk = document.getElementById(`q-${b.gaps[0]}`).closest('.q-block');
+                blk.querySelectorAll('.dn-chip').forEach(c => {
+                    c.addEventListener('dragstart', ev => { ev.dataTransfer.setData('text/plain', c.dataset.v); c.classList.add('dragging'); });
+                    c.addEventListener('dragend', () => c.classList.remove('dragging'));
+                    c.addEventListener('click', () => { dnPick = dnPick === c.dataset.v ? null : c.dataset.v; blk.querySelectorAll('.dn-chip').forEach(x => x.classList.toggle('picked', x.dataset.v === dnPick)); });
+                });
+                b.gaps.forEach(k => {
+                    const z = document.getElementById(`q-${k}`);
+                    z.addEventListener('dragover', ev => { ev.preventDefault(); z.classList.add('over'); });
+                    z.addEventListener('dragleave', () => z.classList.remove('over'));
+                    z.addEventListener('drop', ev => { ev.preventDefault(); const v = ev.dataTransfer.getData('text/plain'); if (v) put(k, v); });
+                    z.addEventListener('click', () => { if (dnPick) put(k, dnPick); else if (user[k]) { user[k] = ""; rerenderKeep(); } });
+                });
+            } else if (b.type === 'multi') {
+                if (n !== b.nums[0]) return;
+                const boxes = [...document.querySelectorAll(`input[name="m${n}"]`)];
+                boxes.forEach(cb => cb.addEventListener('change', () => {
+                    let sel = boxes.filter(c => c.checked).map(c => c.value);
+                    if (sel.length > b.nums.length) { cb.checked = false; sel = sel.filter(v => v !== cb.value); }
+                    b.nums.forEach((k, i) => user[k] = sel[i] || "");
+                    updateNav();
+                }));
+            } else if (b.type === 'select') {
+                document.getElementById(`sel-${n}`).addEventListener('change', e => { user[n] = e.target.value; updateNav(); });
+            } else {
+                document.querySelectorAll(`input[name="q${n}"]`).forEach(r => r.addEventListener('change', e => {
+                    if (e.target.checked) user[n] = e.target.value;
+                    updateNav();
+                }));
+            }
+        });
+        document.getElementById('submitQuizBtn').addEventListener('click', evaluateQuiz);
+        updateNav();
+    }
+
+    function buildNav() {
+        const nav = document.getElementById('navPart');
+        nav.innerHTML = `<span>Part ${TEST.part}</span>` + NUMS.map(n => `<button class="nav-num" id="nav-${n}" data-q="${n}">${n}</button>`).join('');
+        nav.querySelectorAll('.nav-num').forEach(btn => btn.addEventListener('click', () => {
+            const n = +btn.dataset.q;
+            const el = document.getElementById(`q-${n}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const inp = document.getElementById(`inp-${n}`) || document.getElementById(`sel-${n}`);
+            if (inp && !submitted) setTimeout(() => inp.focus({ preventScroll: true }), 300);
+        }));
+    }
+
+    function updateNav() {
+        NUMS.forEach(n => {
+            const b = document.getElementById(`nav-${n}`);
+            b.className = 'nav-num';
+            if (submitted) b.classList.add(isCorrect(n) ? 'correct' : 'wrong');
+            else if (user[n]) b.classList.add('answered');
+        });
+    }
+
+    function evaluateQuiz() {
+        if (submitted) return;
+        const blanks = NUMS.filter(n => !user[n]).length;
+        if (blanks > 0 && !confirm(`Bạn còn ${blanks} câu chưa trả lời. Vẫn nộp bài?`)) return;
+
+        submitted = true;
+        let score = 0;
+        TEST.blocks.filter(b => b.type === 'multi').forEach(b => {
+            const sel = b.nums.map(k => user[k]).filter(Boolean);
+            const hits = sel.filter(v => b.correct.includes(v)), miss = sel.filter(v => !b.correct.includes(v));
+            const ordered = [...hits, ...miss];
+            b.nums.forEach((k, i) => user[k] = ordered[i] || "");
+        });
+        NUMS.forEach(n => {
+            const ok = isCorrect(n);
+            if (ok) score++;
+            const mb = blockOf[n];
+            if (mb.type === 'multi') {
+                if (n !== mb.nums[0]) return;
+                const sel = mb.nums.map(k => user[k]).filter(Boolean);
+                const cnt = sel.filter(v => mb.correct.includes(v)).length;
+                const box = document.getElementById(`exp-${n}`);
+                box.innerHTML = multiExp(mb, sel, cnt);
+                box.className = `exp show ${cnt === mb.correct.length ? 'ok' : 'bad'}`;
+                document.querySelectorAll(`#q-${n} label`).forEach(l => {
+                    if (mb.correct.includes(l.dataset.val)) l.classList.add('is-correct');
+                    else if (sel.includes(l.dataset.val)) l.classList.add('is-wrong');
+                });
+                return;
+            }
+            const box = document.getElementById(`exp-${n}`);
+            box.innerHTML = expHtml(n);
+            box.className = `exp show ${ok ? 'ok' : 'bad'}`;
+            const t = blockOf[n].type;
+            if (t === 'notes') document.getElementById(`inp-${n}`).classList.add(ok ? 'correct' : 'wrong');
+            else if (t === 'dragnotes') document.getElementById(`q-${n}`).classList.add(ok ? 'correct' : 'wrong');
+            else if (t === 'select') document.getElementById(`sel-${n}`).classList.add(ok ? 'correct' : 'wrong');
+            else document.querySelectorAll(`#q-${n} label`).forEach(l => {
+                if (l.dataset.val === correctVal(n)) l.classList.add('is-correct');
+                else if (l.dataset.val === user[n]) l.classList.add('is-wrong');
+            });
+        });
+        document.querySelectorAll('.notes-exp-title').forEach(x => x.classList.add('show'));
+        document.querySelectorAll('.quiz-panel input, .quiz-panel select').forEach(el => el.disabled = true);
+        document.getElementById('submitQuizBtn').disabled = true;
+        document.getElementById('navSubmitBtn').disabled = true;
+        document.getElementById('scoreDisplay').innerText = `${score} / ${TOTAL}`;
+
+        const summary = document.getElementById('summary');
+        summary.innerHTML = `<b>Kết quả: ${score}/${TOTAL} câu đúng.</b>`;
+        summary.classList.add('show');
+        document.getElementById('quizPanel').scrollTo({ top: 0, behavior: 'smooth' });
+        updateNav();
+    }
+
+    function resetAll() {
+        clearAllHighlights();
+        submitted = false;
+        user = emptyUser();
+        document.getElementById('scoreDisplay').innerText = `0 / ${TOTAL}`;
+        document.getElementById('summary').classList.remove('show');
+        document.getElementById('navSubmitBtn').disabled = false;
+        renderQuiz();
+        document.getElementById('quizPanel').scrollTo({ top: 0 });
+    }
+
+    // ---------- HIGHLIGHT & NOTES (giống IELTS trên máy tính) ----------
+    const hl = { notes: {}, seq: 0 };
+    const hlMenu = document.getElementById('hlMenu');
+    const notePop = document.getElementById('notePop');
+    let pendingRange = null, activeId = null, noteId = null;
+
+    function hlRoot(node) {
+        const el = node && (node.nodeType === 1 ? node : node.parentElement);
+        if (!el || el.closest('input, textarea, button, .hl-menu, .note-pop, .navbar, .topbar')) return null;
+        return el.closest('.reading-panel, .quiz-panel');
+    }
+
+    function wrapRange(range, id) {
+        let root = range.commonAncestorContainer;
+        if (root.nodeType !== 1) root = root.parentNode;
+        const nodes = [];
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+            acceptNode: n => (range.intersectsNode(n) && n.nodeValue.trim() &&
+                !n.parentElement.closest('input, textarea, button, script, style'))
+                ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+        });
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        if (root.nodeType === 3 && range.intersectsNode(root)) nodes.push(root);
+        let made = 0;
+        nodes.forEach(n => {
+            const start = n === range.startContainer ? range.startOffset : 0;
+            const end = n === range.endContainer ? range.endOffset : n.length;
+            if (start >= end) return;
+            if (end < n.length) n.splitText(end);
+            const target = start > 0 ? n.splitText(start) : n;
+            if (!target.nodeValue.trim()) return;
+            const m = document.createElement('mark');
+            m.className = 'hl';
+            m.dataset.id = id;
+            target.parentNode.insertBefore(m, target);
+            m.appendChild(target);
+            made++;
+        });
+        return made;
+    }
+
+    const marksOf = id => document.querySelectorAll(`mark.hl[data-id="${id}"]`);
+
+    function unwrap(id) {
+        marksOf(id).forEach(m => {
+            const p = m.parentNode;
+            while (m.firstChild) p.insertBefore(m.firstChild, m);
+            p.removeChild(m);
+            p.normalize();
+        });
+        delete hl.notes[id];
+    }
+
+    function clearAllHighlights() {
+        [...new Set([...document.querySelectorAll('mark.hl')].map(m => m.dataset.id))].forEach(unwrap);
+        hl.notes = {};
+    }
+
+    function refreshNote(id) {
+        const marks = marksOf(id);
+        const txt = hl.notes[id];
+        marks.forEach((m, k) => {
+            m.classList.toggle('has-note', !!txt);
+            m.classList.toggle('note-end', !!txt && k === marks.length - 1);
+            if (txt) m.title = txt; else m.removeAttribute('title');
+        });
+    }
+
+    function place(el, x, y) {
+        el.style.display = 'block';
+        const w = el.offsetWidth, h = el.offsetHeight;
+        el.style.left = Math.max(6, Math.min(x - w / 2, innerWidth - w - 6)) + 'px';
+        el.style.top = Math.max(6, Math.min(y + h > innerHeight - 6 ? y - h - 30 : y, innerHeight - h - 6)) + 'px';
+    }
+
+    function showMenu(x, y, mode) {
+        hlMenu.innerHTML = mode === 'new'
+            ? `<button data-a="hl">Highlight</button><button data-a="note">Notes</button>`
+            : `<button data-a="note">${hl.notes[activeId] ? 'Edit note' : 'Notes'}</button><button data-a="clear">Clear</button><button data-a="clearall">Clear all</button>`;
+        place(hlMenu, x, y);
+    }
+    const hideMenu = () => { hlMenu.style.display = 'none'; };
+    const hideNote = () => { notePop.style.display = 'none'; noteId = null; };
+
+    function openNote(id) {
+        noteId = id;
+        const marks = marksOf(id);
+        if (!marks.length) return;
+        const quote = [...marks].map(m => m.textContent).join(' ');
+        document.getElementById('npQuote').textContent = '"' + (quote.length > 90 ? quote.slice(0, 90) + '…' : quote) + '"';
+        document.getElementById('npText').value = hl.notes[id] || '';
+        const r = marks[marks.length - 1].getBoundingClientRect();
+        place(notePop, r.left + r.width / 2, r.bottom + 8);
+        document.getElementById('npText').focus();
+    }
+
+    function handlePointer(e) {
+        if (e.target.closest && e.target.closest('.hl-menu, .note-pop')) return false;
+        const sel = getSelection();
+        if (sel.rangeCount && !sel.isCollapsed) {
+            const range = sel.getRangeAt(0);
+            const r1 = hlRoot(range.startContainer), r2 = hlRoot(range.endContainer);
+            if (r1 && r1 === r2 && range.toString().trim()) {
+                pendingRange = range.cloneRange();
+                const rects = [...range.getClientRects()].filter(r => r.width > 0 && r.bottom > 0 && r.top < innerHeight);
+                const rect = rects.length ? rects[rects.length - 1] : range.getBoundingClientRect();
+                const x = e.clientX ?? rect.right, y = e.clientY != null ? Math.max(e.clientY, rect.bottom) : rect.bottom;
+                showMenu(x, Math.min(y, innerHeight - 10) + 8, 'new');
+                return true;
+            }
+        }
+        const mark = e.target.closest && e.target.closest('mark.hl');
+        if (mark) {
+            activeId = mark.dataset.id;
+            const x = e.clientX ?? mark.getBoundingClientRect().left;
+            const y = e.clientY ?? mark.getBoundingClientRect().bottom;
+            showMenu(x, y + 12, 'existing');
+            return true;
+        }
+        hideMenu();
+        return false;
+    }
+
+    document.addEventListener('mouseup', e => setTimeout(() => handlePointer(e), 0));
+    document.addEventListener('touchend', e => setTimeout(() => handlePointer({
+        target: e.target,
+        clientX: e.changedTouches[0]?.clientX,
+        clientY: e.changedTouches[0]?.clientY
+    }), 250));
+    document.addEventListener('contextmenu', e => {
+        const inMark = e.target.closest && e.target.closest('mark.hl');
+        const sel = getSelection();
+        if (inMark || (!sel.isCollapsed && hlRoot(sel.anchorNode))) e.preventDefault();
+    });
+    document.addEventListener('mousedown', e => {
+        if (!e.target.closest('.note-pop') && notePop.style.display === 'block') hideNote();
+    });
+
+    hlMenu.addEventListener('mousedown', e => e.preventDefault());
+    hlMenu.addEventListener('click', e => {
+        const a = e.target.dataset.a;
+        if (!a) return;
+        if (a === 'hl' || (a === 'note' && pendingRange && hlMenu.querySelector('[data-a="hl"]'))) {
+            const id = 'h' + (++hl.seq);
+            if (wrapRange(pendingRange, id)) {
+                getSelection().removeAllRanges();
+                if (a === 'note') { hideMenu(); openNote(id); return; }
+            }
+        } else if (a === 'note') {
+            hideMenu(); openNote(activeId); return;
+        } else if (a === 'clear') {
+            unwrap(activeId);
+        } else if (a === 'clearall') {
+            clearAllHighlights();
+        }
+        pendingRange = null;
+        hideMenu();
+    });
+
+    document.getElementById('npSave').addEventListener('click', () => {
+        const t = document.getElementById('npText').value.trim();
+        if (t) hl.notes[noteId] = t; else delete hl.notes[noteId];
+        refreshNote(noteId);
+        hideNote();
+    });
+    document.getElementById('npDelete').addEventListener('click', () => {
+        delete hl.notes[noteId];
+        refreshNote(noteId);
+        hideNote();
+    });
+    document.getElementById('npCancel').addEventListener('click', hideNote);
+    document.querySelectorAll('.reading-panel, .quiz-panel').forEach(p => p.addEventListener('scroll', () => { hideMenu(); hideNote(); }));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { hideMenu(); hideNote(); } });
+
+
+    document.getElementById('resetQuizBtn').addEventListener('click', resetAll);
+    document.getElementById('navSubmitBtn').addEventListener('click', evaluateQuiz);
+    buildNav();
+    renderQuiz();
+</script>
+</body>
+</html>
